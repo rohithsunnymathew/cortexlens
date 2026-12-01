@@ -2,7 +2,8 @@
 
 **Watch an LLM think, in 3D.** Attach any model and see which neurons fire, which experts get routed, and how the signal travels through the layers, token by token.
 
-![Tower view: a looped mixture-of-experts model mid-generation](docs/img/tower.png)
+<p align="center"><img src="docs/img/inkling.gif" width="420" alt="Inkling-2-Mini generating: layers light up as the signal climbs the tower and loops back through layers 6–17 three times"></p>
+<p align="center"><sub>Real run: <b>Inkling-2-Mini</b> (24 layers, layers 6–17 looped ×3, 128 experts / top-8) through llama.cpp on an Apple Silicon Mac. The pink rings mark the signal re-entering the loop.</sub></p>
 
 - **Neurons glow** as the model generates. Each layer is a disc of MLP neurons, and the strongest ones flare with bloom and leave synapse trails to the next layer.
 - **Experts become constellations.** In MoE models, every expert is a coloured node that lights up when the router picks it. The same expert across layers forms a pillar, so routing patterns jump out.
@@ -11,7 +12,7 @@
 - **Tower ↔ Orb.** Morph between a layer tower and a brain-like orb of nested shells.
 - **Record.** One click exports a video of the canvas for demos and posts.
 
-![Orb view](docs/img/orb.png)
+![Orb view (built-in demo model)](docs/img/orb.png)
 
 ## Quick start
 
@@ -96,6 +97,27 @@ This writes a self-contained HTML report containing:
 - where the two generated texts diverge
 
 `--plan` accepts a router-edit plan (`{"layers": [{"layer", "experts"}]}`) or a plain `{"layer": [experts]}` map, and can be omitted.
+
+## Case study: a router edit on Inkling-2-Mini
+
+In [inkling-loop-interp](https://github.com/rohithsunnymathew/inkling-loop-interp) I picked 4 "security-preferring" experts per layer by contrasting routing on security vs general multiple-choice questions, then tried a training-free edit: add +0.1 to those experts' router bias (`exp_probs_b`). Accuracy on CyberMetric barely moved. cortexlens was built partly to see *why*.
+
+`examples/router_edit_ab.sh` checks the bias values in both GGUFs, records the same prompts on the original and edited models at temperature 0 (chat template applied, thinking effort `none`), and writes the comparison reports.
+
+| Share of routing weight on the biased experts | Original | Edited +0.1 |
+|---|---|---|
+| Security prompt (phishing email triage) | 9.7% | 15.1% |
+| Control prompt (sourdough starter) | 1.0% | 4.0% |
+| Fair share if routing ignored them | 3.1% | |
+
+What it showed:
+
+- **The selection is genuinely selective.** Before any edit, those experts get about 9× more weight on security text than on unrelated text.
+- **The edit moves traffic, mostly to on-topic text.** Security gains +5.4 pts against +2.9 on the control. Most of the shift is in the prelude and the loop passes; the coda barely changes.
+- **It changes routing much more than output.** Both models write essentially the same reasoning: the control matches word-for-word for 38 tokens, and the security answer differs only in wording. A selection-only bias reroutes tokens without adding knowledge, which fits the flat benchmark results.
+- **Prompt format matters.** Run without the chat template, the edited model switched into writing exam questions ("Question 2: …"). In proper chat mode that disappeared. Without the side-by-side, it would have looked like a finding about the experts.
+
+Caveats: one security and one control prompt, 96 tokens each (all within the reasoning block), a single delta. It's a sanity check, not a benchmark.
 
 ## What you're looking at
 
