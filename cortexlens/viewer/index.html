@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>cortexlens · watch an LLM think</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+  <div class="vignette"></div>
+
+  <header class="brand glass">
+    <div class="logo">cortex<span>lens</span></div>
+    <div class="model">
+      <div id="model-name">connecting…</div>
+      <div id="model-stats" class="stats"></div>
+    </div>
+    <div id="conn" class="pill">…</div>
+  </header>
+
+  <div id="readout" class="readout"></div>
+
+  <aside id="panel" class="glass">
+    <section>
+      <h3>Signal</h3>
+      <div id="legend" class="legend"></div>
+    </section>
+    <section>
+      <h3 id="heat-title">Routing · this token</h3>
+      <canvas id="heat" width="232" height="150"></canvas>
+      <div id="heat-axis" class="axis"><span>layer 0</span><span id="heat-axis-r">experts →</span></div>
+    </section>
+    <section class="controls">
+      <h3>View</h3>
+      <div class="seg" id="layout">
+        <button data-layout="tower" class="on">Tower</button>
+        <button data-layout="orb">Orb</button>
+      </div>
+      <label>Speed <input id="speed" type="range" min="0.25" max="3" step="0.05" value="1" /></label>
+      <label>Glow <input id="glow" type="range" min="0" max="2.5" step="0.05" value="1.15" /></label>
+      <label>Synapses <input id="syn" type="range" min="0" max="1" step="0.05" value="0.7" /></label>
+      <div class="row">
+        <button id="rotate" class="chip on" title="Auto-rotate">⟳ Orbit</button>
+        <button id="record" class="chip" title="Record the canvas to a video">● Rec</button>
+      </div>
+      <div class="row">
+        <button id="export" class="chip" title="Save every token's routing as JSON for `cortexlens compare`">⤓ Export run</button>
+      </div>
+    </section>
+  </aside>
+
+  <footer class="dock glass">
+    <div id="tokens" class="tokens"><span class="hint">Tokens appear here as the model writes. Click one to replay how it was produced.</span></div>
+    <form id="prompt-form" autocomplete="off">
+      <input id="prompt" placeholder="Ask the model something…" value="How do neurons in a language model work?" />
+      <label class="num" title="max new tokens">max<input id="max-tokens" type="number" min="1" max="1024" value="64" /></label>
+      <label class="num" title="sampling temperature (0 = greedy, best for comparing models)">temp<input id="temp" type="number" min="0" max="2" step="0.1" value="0" /></label>
+      <button id="go" type="submit">Generate</button>
+    </form>
+  </footer>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

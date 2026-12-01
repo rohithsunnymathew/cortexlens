@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cortexlens"
+version = "0.1.0"
+description = "Watch an LLM think, in 3D: live neuron, expert and loop-pass activations for any model."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Rohith Sunny Mathew" }]
+keywords = ["interpretability", "llm", "visualization", "mixture-of-experts", "three.js"]
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "websockets>=12"]
+
+[project.optional-dependencies]
+hf = ["torch>=2.1", "transformers>=4.44", "accelerate>=0.30"]
+mlx = ["mlx>=0.18", "mlx-lm>=0.18"]
+llamacpp = ["jinja2>=3.1"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+cortexlens = "cortexlens.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/rohithsunnymathew/cortexlens"
+
+[tool.setuptools.packages.find]
+include = ["cortexlens*"]
+
+[tool.setuptools.package-data]
+cortexlens = ["viewer/*", "viewer/**/*", "bin/*"]
